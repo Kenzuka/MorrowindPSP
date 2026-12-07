@@ -1,0 +1,96 @@
+#ifndef MWPSP_OPENMW_OSG_VEC2F
+#define MWPSP_OPENMW_OSG_VEC2F
+
+#include <cmath>
+#include <cstddef>
+
+namespace osg {
+
+template <std::size_t Size>
+class Vec {
+public:
+    float _v[Size]{};
+
+    Vec() = default;
+
+    template <typename... Values>
+    explicit Vec(Values... values) : _v{static_cast<float>(values)...}
+    {
+        static_assert(sizeof...(values) == Size);
+    }
+
+    float &operator[](std::size_t index) { return _v[index]; }
+    float operator[](std::size_t index) const { return _v[index]; }
+    float &x() { return _v[0]; }
+    float x() const { return _v[0]; }
+    float &y() { return _v[1]; }
+    float y() const { return _v[1]; }
+    float &z() { return _v[2]; }
+    float z() const { return _v[2]; }
+    float &w() { return _v[3]; }
+    float w() const { return _v[3]; }
+    float *ptr() { return _v; }
+    const float *ptr() const { return _v; }
+
+    Vec operator+(const Vec &other) const
+    {
+        Vec result;
+        for (std::size_t i = 0; i < Size; ++i) result[i] = _v[i] + other[i];
+        return result;
+    }
+
+    Vec operator-(const Vec &other) const
+    {
+        Vec result;
+        for (std::size_t i = 0; i < Size; ++i) result[i] = _v[i] - other[i];
+        return result;
+    }
+
+    Vec operator*(float scale) const
+    {
+        Vec result;
+        for (std::size_t i = 0; i < Size; ++i) result[i] = _v[i] * scale;
+        return result;
+    }
+
+    bool operator==(const Vec &other) const
+    {
+        for (std::size_t i = 0; i < Size; ++i)
+            if (_v[i] != other[i]) return false;
+        return true;
+    }
+
+    bool operator<(const Vec &other) const
+    {
+        for (std::size_t i = 0; i < Size; ++i) {
+            if (_v[i] < other[i]) return true;
+            if (_v[i] > other[i]) return false;
+        }
+        return false;
+    }
+
+    float length() const
+    {
+        float squared = 0.0f;
+        for (std::size_t i = 0; i < Size; ++i) squared += _v[i] * _v[i];
+        return std::sqrt(squared);
+    }
+};
+
+template <std::size_t Size>
+Vec<Size> operator*(float scale, const Vec<Size> &value)
+{
+    return value * scale;
+}
+
+using Vec2f = Vec<2>;
+using Vec3f = Vec<3>;
+using Vec4f = Vec<4>;
+using VecXf = Vec<4>;
+inline const Vec3f X_AXIS(1.0f, 0.0f, 0.0f);
+inline const Vec3f Y_AXIS(0.0f, 1.0f, 0.0f);
+inline const Vec3f Z_AXIS(0.0f, 0.0f, 1.0f);
+
+}
+
+#endif

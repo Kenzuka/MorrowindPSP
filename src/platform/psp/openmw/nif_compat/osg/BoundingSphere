@@ -1,0 +1,16 @@
+#ifndef MWPSP_OPENMW_OSG_BOUNDING_SPHERE
+#define MWPSP_OPENMW_OSG_BOUNDING_SPHERE
+#include "Vec2f"
+namespace osg {
+class BoundingSpheref {
+public:
+    Vec3f &center() { return mCenter; }
+    const Vec3f &center() const { return mCenter; }
+    float &radius() { return mRadius; }
+    float radius() const { return mRadius; }
+private:
+    Vec3f mCenter;
+    float mRadius{};
+};
+}
+#endif

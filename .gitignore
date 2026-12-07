@@ -1,0 +1,31 @@
+# PSPSDK build output
+/build/
+/EBOOT.PBP
+/*.elf
+/*.prx
+/*.SFO
+*.o
+
+# Locally staged game data and converted content
+/data/
+/out/
+/Resources/mw3ds/
+*.mwidx
+*.[Ee][Ss][Mm]
+*.[Ee][Ss][Pp]
+*.[Bb][Ss][Aa]
+__pycache__/
+
+# Local configuration
+.env
+*.AppImage
+codex-session-*.md
+
+# Local OpenMW checkout and converter environment
+/Resources/openmw/
+/.venv/
+
+# Retail installations and local PSP deployments
+/[Mm]orrowind/
+[Dd]ata [Ff]iles/
+/PSP/GAME/MorrowindPSP/

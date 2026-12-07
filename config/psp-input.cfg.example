@@ -1,0 +1,23 @@
+# Copy to ms0:/PSP/GAME/MorrowindPSP/data/input.cfg.
+bind game_menu start
+bind inventory ltrigger
+bind journal select
+# Optional: replace journal's SELECT binding to use SELECT for HUD visibility.
+# unbind journal
+# bind toggle_hud select
+bind activate circle
+bind use cross
+bind jump cross
+bind toggle_weapon square
+bind run triangle
+bind move_forward up
+bind move_backward down
+bind move_left left
+bind move_right right
+bind look_left_right axis_x both
+bind look_up_down axis_y both
+bind ui_accept cross
+bind ui_cancel circle
+bind ui_primary square
+bind ui_secondary triangle
+bind ui_menu rtrigger

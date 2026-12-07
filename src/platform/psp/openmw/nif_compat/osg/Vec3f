@@ -1,0 +1,4 @@
+#ifndef MWPSP_OPENMW_OSG_VEC3F
+#define MWPSP_OPENMW_OSG_VEC3F
+#include "Vec2f"
+#endif

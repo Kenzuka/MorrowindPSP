@@ -1,0 +1,60 @@
+#ifndef MWPSP_OPENMW_OSG_QUAT
+#define MWPSP_OPENMW_OSG_QUAT
+
+#include "Vec2f"
+
+namespace osg {
+
+class Quat {
+public:
+    Quat() = default;
+    Quat(float x, float y, float z, float w) : mX(x), mY(y), mZ(z), mW(w) {}
+    Quat(float first_angle, const Vec3f &first_axis,
+         float second_angle, const Vec3f &second_axis,
+         float third_angle, const Vec3f &third_axis)
+    {
+        *this = axis_rotation(first_angle, first_axis)
+            * axis_rotation(second_angle, second_axis)
+            * axis_rotation(third_angle, third_axis);
+    }
+
+    float &x() { return mX; }
+    float x() const { return mX; }
+    float &y() { return mY; }
+    float y() const { return mY; }
+    float &z() { return mZ; }
+    float z() const { return mZ; }
+    float &w() { return mW; }
+    float w() const { return mW; }
+    bool isIdentity() const { return mX == 0 && mY == 0 && mZ == 0 && mW == 1; }
+    bool operator==(const Quat &other) const
+    {
+        return mX == other.mX && mY == other.mY && mZ == other.mZ && mW == other.mW;
+    }
+    Quat operator*(const Quat &other) const
+    {
+        return Quat(
+            mW * other.mX + mX * other.mW + mY * other.mZ - mZ * other.mY,
+            mW * other.mY - mX * other.mZ + mY * other.mW + mZ * other.mX,
+            mW * other.mZ + mX * other.mY - mY * other.mX + mZ * other.mW,
+            mW * other.mW - mX * other.mX - mY * other.mY - mZ * other.mZ);
+    }
+
+private:
+    float mX{};
+    float mY{};
+    float mZ{};
+    float mW{1.0f};
+
+    static Quat axis_rotation(float angle, const Vec3f &axis)
+    {
+        const float half_angle = angle * 0.5f;
+        const float sine = std::sin(half_angle);
+        return Quat(axis.x() * sine, axis.y() * sine, axis.z() * sine,
+                    std::cos(half_angle));
+    }
+};
+
+}
+
+#endif

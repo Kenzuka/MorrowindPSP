@@ -1,0 +1,13 @@
+#ifndef MWPSP_OPENMW_OSG_PLANE
+#define MWPSP_OPENMW_OSG_PLANE
+#include "Vec2f"
+namespace osg {
+class Plane {
+public:
+    Plane() = default;
+    explicit Plane(const Vec4f &value) : mValue(value) {}
+private:
+    Vec4f mValue;
+};
+}
+#endif

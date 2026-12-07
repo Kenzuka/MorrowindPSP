@@ -1,0 +1,7 @@
+#ifndef MWPSP_OPENMW_OSG_VEC4
+#define MWPSP_OPENMW_OSG_VEC4
+#include "Vec4f"
+namespace osg {
+using Vec4 = Vec4f;
+}
+#endif
