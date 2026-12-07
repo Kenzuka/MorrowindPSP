@@ -199,6 +199,8 @@ typedef struct static_nif_instance {
 } static_nif_instance;
 
 static unsigned int __attribute__((aligned(16))) display_list[GU_LIST_SIZE / 4];
+static int gu_initialized;
+static void release_cell_assets(void);
 static float player_x;
 static float player_y;
 static float player_z;
@@ -2434,7 +2436,10 @@ int mwpsp_room_demo_init_at(const char *mesh_path,
     next_cell_content_index = NULL;
     if (!loaded_cell) sceKernelDcacheWritebackRange((void *)room, sizeof(room));
 
+    if (gu_initialized)
+        return loaded_cell;
     sceGuInit();
+    gu_initialized = 1;
     sceGuStart(GU_DIRECT, display_list);
     sceGuDrawBuffer(GU_PSM_8888, (void *)0, BUFFER_WIDTH);
     sceGuDispBuffer(SCREEN_WIDTH, SCREEN_HEIGHT, (void *)0x88000, BUFFER_WIDTH);
@@ -2469,7 +2474,7 @@ int mwpsp_room_demo_init(const char *mesh_path)
 int mwpsp_room_demo_load_cell_at(const char *mesh_path,
                                  const float morrowind_position[3], float yaw)
 {
-    mwpsp_room_demo_shutdown();
+    release_cell_assets();
     return mwpsp_room_demo_init_at(mesh_path, morrowind_position, yaw);
 }
 
@@ -4435,6 +4440,11 @@ void mwpsp_room_demo_frame(float frame_seconds)
         if (current_depth_mask != 0)
             sceGuDepthMask(GU_FALSE);
     }
+    /* Finish the world list before submitting the HUD. A dense scene can
+     * leave too little list space for all of the overlay vertices. */
+    sceGuFinish();
+    sceGuSync(GU_SYNC_FINISH, GU_SYNC_WAIT);
+    sceGuStart(GU_DIRECT, display_list);
     draw_hud();
     last_render_profile.submit_us = sceKernelGetSystemTimeLow() - render_start;
     sceGuFinish();
@@ -4459,10 +4469,8 @@ void mwpsp_room_demo_get_render_profile(mwpsp_render_profile *profile)
         *profile = last_render_profile;
 }
 
-void mwpsp_room_demo_shutdown(void)
+static void release_cell_assets(void)
 {
-    sceGuDisplay(GU_FALSE);
-    sceGuTerm();
     static_nif_scene_clear();
     free(cell_mesh.vertices);
     free(cell_mesh.indices);
@@ -4473,6 +4481,8 @@ void mwpsp_room_demo_shutdown(void)
     release_actor_data();
     while (texture_count > 0) free(texture_cache[--texture_count].pixels);
     texture_cache_bytes = 0;
+    ui_texture_index = -1;
+    ui_font_failed = 0;
     hud_bar_texture_index = -2;
     hud_crosshair_texture_index = -2;
     for (unsigned int i = 0; i < 8; ++i)
@@ -4487,6 +4497,16 @@ void mwpsp_room_demo_shutdown(void)
     memset(&cell_mesh, 0, sizeof(cell_mesh));
     memset(&land_mesh, 0, sizeof(land_mesh));
     active_cell_mesh_path[0] = '\0';
+}
+
+void mwpsp_room_demo_shutdown(void)
+{
+    if (gu_initialized) {
+        sceGuDisplay(GU_FALSE);
+        sceGuTerm();
+        gu_initialized = 0;
+    }
+    release_cell_assets();
 }
 
 /* Input is separated from drawing so the PSP controller layer owns gameplay mappings. */
